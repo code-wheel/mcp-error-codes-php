@@ -117,8 +117,10 @@ final class McpErrorTest extends TestCase
         // Standard codes
         $this->assertSame(-32602, McpError::validation('x', 'y')->getJsonRpcCode());
 
+        // Not found is invalid params (MCP 2026-07-28).
+        $this->assertSame(-32602, McpError::notFound('x', 'y')->getJsonRpcCode());
+
         // Server-defined codes
-        $this->assertSame(-32002, McpError::notFound('x', 'y')->getJsonRpcCode());
         $this->assertSame(-32001, McpError::accessDenied('x')->getJsonRpcCode());
     }
 

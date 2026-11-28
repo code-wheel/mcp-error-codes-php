@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+- `NOT_FOUND` and `TEMPLATE_NOT_FOUND` map to JSON-RPC `-32602` (invalid
+  params), no longer `-32002`. MCP 2026-07-28 moved its own "resource not
+  found" there and says `-32002` must not be sent. A client that matched
+  on `-32002` reads the error's `code` text (`NOT_FOUND`) instead.
+
+### Fixed
+- The README's table of JSON-RPC codes had three numbers the code never
+  returned (access denied, rate limited, timeout). It lists them all now.
+
+### Added
+- A test that no error maps to a number the MCP specification keeps for
+  itself (`-32020` to `-32099`, `-32002`, `-32042`).
+
 ## [1.2.3] - 2026-01-09
 
 ### Fixed

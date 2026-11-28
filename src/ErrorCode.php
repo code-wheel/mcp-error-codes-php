@@ -330,7 +330,13 @@ final class ErrorCode {
    * - -32601: Method not found
    * - -32602: Invalid params
    * - -32603: Internal error
-   * - -32000 to -32099: Server-defined errors
+   * - -32000 to -32019: this package's own errors
+   *
+   * MCP 2026-07-28 splits JSON-RPC's server range. -32000 to -32019 is left
+   * to implementations, and a receiver must not read a meaning shared across
+   * implementations into those numbers. -32020 to -32099 is the
+   * specification's own. -32002 (resource not found in earlier revisions)
+   * and -32042 must not be sent: not found is -32602 there, and here.
    *
    * @param string $code
    *   The error code.
@@ -344,7 +350,11 @@ final class ErrorCode {
       self::VALIDATION_ERROR,
       self::INVALID_NAME,
       self::INVALID_FILE_TYPE,
-      self::MISSING_REQUIRED => -32602, // Invalid params
+      self::MISSING_REQUIRED,
+      // Not found was -32002 up to 1.3.0. MCP 2026-07-28 moved its own
+      // "resource not found" to invalid params and forbids -32002.
+      self::NOT_FOUND,
+      self::TEMPLATE_NOT_FOUND => -32602, // Invalid params
 
       self::INVALID_TOOL => -32601, // Method not found
 
@@ -352,13 +362,10 @@ final class ErrorCode {
       self::EXECUTION_FAILED,
       self::INSTANTIATION_FAILED => -32603, // Internal error
 
-      // Server-defined errors (-32000 to -32099)
+      // This package's own errors (-32000 to -32019; -32002 is not used).
       self::ACCESS_DENIED,
       self::INSUFFICIENT_SCOPE,
       self::ADMIN_REQUIRED => -32001, // Access denied
-
-      self::NOT_FOUND,
-      self::TEMPLATE_NOT_FOUND => -32002, // Not found
 
       self::RATE_LIMIT_EXCEEDED => -32003, // Rate limited
 

@@ -103,7 +103,7 @@ $httpStatus = ErrorCode::getHttpStatus(ErrorCode::NOT_FOUND); // 404
 
 // Map to JSON-RPC 2.0 error codes
 $rpcCode = ErrorCode::getJsonRpcCode(ErrorCode::VALIDATION_ERROR); // -32602
-$rpcCode = ErrorCode::getJsonRpcCode(ErrorCode::NOT_FOUND);        // -32002
+$rpcCode = ErrorCode::getJsonRpcCode(ErrorCode::NOT_FOUND);        // -32602
 $rpcCode = ErrorCode::getJsonRpcCode(ErrorCode::INTERNAL_ERROR);   // -32603
 ```
 
@@ -134,12 +134,27 @@ MCP uses JSON-RPC 2.0. This package maps semantic error codes to standard JSON-R
 | Error Code | JSON-RPC Code | Description |
 |------------|---------------|-------------|
 | VALIDATION_ERROR | -32602 | Invalid params |
+| NOT_FOUND | -32602 | Invalid params (what was asked for is not there) |
 | INVALID_TOOL | -32601 | Method not found |
-| NOT_FOUND | -32002 | Resource not found |
-| ACCESS_DENIED | -32003 | Access denied |
-| RATE_LIMIT_EXCEEDED | -32004 | Rate limited |
 | INTERNAL_ERROR | -32603 | Internal error |
-| TIMEOUT | -32001 | Timeout |
+| ACCESS_DENIED | -32001 | Access denied |
+| RATE_LIMIT_EXCEEDED | -32003 | Rate limited |
+| READ_ONLY_MODE | -32004 | Read-only |
+| ALREADY_EXISTS | -32005 | Conflict |
+| MISSING_DEPENDENCY | -32006 | Missing dependency |
+| TIMEOUT | -32007 | Timeout |
+| SERVICE_UNAVAILABLE | -32008 | Service unavailable |
+| PAYLOAD_TOO_LARGE | -32009 | Payload too large |
+| CONFIRMATION_REQUIRED | -32010 | Confirmation required |
+| OPERATION_FAILED | -32011 | Operation failed |
+| anything else | -32000 | Server error |
+
+The numbers from -32000 to -32019 are this package's own. MCP 2026-07-28
+leaves that range to implementations and keeps -32020 to -32099 for the
+specification, so a client must not read a shared meaning into them: read
+the error's `code` text (`ACCESS_DENIED`) for that. Not found is -32602,
+as the specification has it for a resource that is not there; -32002,
+which this package sent up to 1.3.0, is no longer to be sent.
 
 ## Error Categories
 

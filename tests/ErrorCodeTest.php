@@ -166,6 +166,21 @@ final class ErrorCodeTest extends TestCase {
     $this->assertSame($first, $second);
   }
 
+  /**
+   * No error maps to a number the MCP specification keeps for itself.
+   *
+   * MCP 2026-07-28 splits JSON-RPC's server range: -32020 to -32099 is the
+   * specification's own, and -32002 and -32042 (meanings of earlier
+   * revisions) must not be sent by an implementation of this one.
+   */
+  public function testNoCodeIsOneTheMcpSpecificationKeeps(): void {
+    foreach (array_merge(ErrorCode::all(), ['UNKNOWN_CODE']) as $code) {
+      $number = ErrorCode::getJsonRpcCode($code);
+      $this->assertNotContains($number, [-32002, -32042], "$code maps to $number, which must not be sent.");
+      $this->assertFalse($number <= -32020 && $number >= -32099, "$code maps to $number, in the range the specification keeps.");
+    }
+  }
+
   #[\PHPUnit\Framework\Attributes\DataProvider('jsonRpcCodeProvider')]
   public function testGetJsonRpcCodeReturnsCorrectCode(string $code, int $expectedCode): void {
     $this->assertSame($expectedCode, ErrorCode::getJsonRpcCode($code));
@@ -192,9 +207,10 @@ final class ErrorCodeTest extends TestCase {
       [ErrorCode::INSUFFICIENT_SCOPE, -32001],
       [ErrorCode::ADMIN_REQUIRED, -32001],
 
-      // -32002 Not found
-      [ErrorCode::NOT_FOUND, -32002],
-      [ErrorCode::TEMPLATE_NOT_FOUND, -32002],
+      // Not found is invalid params, as MCP 2026-07-28 has it for a
+      // resource that is not there. -32002 is no longer to be sent.
+      [ErrorCode::NOT_FOUND, -32602],
+      [ErrorCode::TEMPLATE_NOT_FOUND, -32602],
 
       // -32003 Rate limited
       [ErrorCode::RATE_LIMIT_EXCEEDED, -32003],
